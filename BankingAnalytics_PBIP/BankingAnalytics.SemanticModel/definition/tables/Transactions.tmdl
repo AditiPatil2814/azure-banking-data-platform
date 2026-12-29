@@ -1,0 +1,85 @@
+table Transactions
+
+	column transaction_id
+		dataType: int64
+		isKey
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: transaction_id
+
+	column account_id
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: account_id
+
+	column customer_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: customer_id
+
+	column branch_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: branch_id
+
+	column transaction_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: transaction_date
+
+	column transaction_type
+		dataType: string
+		summarizeBy: none
+		sourceColumn: transaction_type
+
+	column transaction_status
+		dataType: string
+		summarizeBy: none
+		sourceColumn: transaction_status
+
+	column amount
+		dataType: double
+		formatString: #,0.00
+		summarizeBy: none
+		sourceColumn: amount
+
+	column anomaly_status
+		dataType: string
+		summarizeBy: none
+		sourceColumn: anomaly_status
+
+	column band_sort
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: band_sort
+
+	column amount_band
+		dataType: string
+		summarizeBy: none
+		sourceColumn: amount_band
+		sortByColumn: band_sort
+
+	partition Transactions = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "transactions.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Headers, {{"transaction_id", Int64.Type}, {"account_id", Int64.Type}, {"amount", type number}, {"transaction_date", type date}, {"transaction_type", type text}, {"transaction_status", type text}, {"customer_id", Int64.Type}, {"branch_id", Int64.Type}}, "en-US"),
+				    Kept = Table.SelectColumns(Typed, {"transaction_id","account_id","customer_id","branch_id","transaction_date","transaction_type","transaction_status","amount"}),
+				    AnomalySource = Csv.Document(File.Contents(DataFolder & "transaction_anomalies.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    AnomalyHeaders = Table.PromoteHeaders(AnomalySource, [PromoteAllScalars=true]),
+				    AnomalyTyped = Table.TransformColumnTypes(AnomalyHeaders, {{"transaction_id", Int64.Type}, {"anomaly_status", type text}}, "en-US"),
+				    Merged = Table.NestedJoin(Kept, {"transaction_id"}, AnomalyTyped, {"transaction_id"}, "a", JoinKind.LeftOuter),
+				    Expanded = Table.ExpandTableColumn(Merged, "a", {"anomaly_status"}),
+				    BandStart = Table.AddColumn(Expanded, "band_sort", each Number.IntegerDivide([amount], 10000), Int64.Type),
+				    Band = Table.AddColumn(BandStart, "amount_band", each Text.From([band_sort]*10) & "K-" & Text.From(([band_sort]+1)*10) & "K", type text)
+				in
+				    Band

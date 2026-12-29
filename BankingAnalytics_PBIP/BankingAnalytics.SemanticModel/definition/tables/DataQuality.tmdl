@@ -1,0 +1,42 @@
+table DataQuality
+
+	column table_name
+		dataType: string
+		summarizeBy: none
+		sourceColumn: table_name
+
+	column total_records
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: total_records
+
+	column null_records
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: null_records
+
+	column duplicate_records
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: duplicate_records
+
+	column quality_status
+		dataType: string
+		summarizeBy: none
+		sourceColumn: quality_status
+
+	column check_timestamp
+		dataType: string
+		summarizeBy: none
+		sourceColumn: check_timestamp
+
+	partition DataQuality = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "data_quality.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Headers, {{"table_name", type text}, {"total_records", Int64.Type}, {"null_records", Int64.Type}, {"duplicate_records", Int64.Type}, {"quality_status", type text}, {"check_timestamp", type text}}, "en-US"),
+				    Latest = Table.SelectRows(Typed, let latest = List.Max(Typed[check_timestamp]) in each [check_timestamp] = latest)
+				in
+				    Latest

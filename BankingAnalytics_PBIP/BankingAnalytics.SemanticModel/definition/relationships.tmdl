@@ -1,0 +1,12 @@
+relationship rel_date
+	fromColumn: Transactions.transaction_date
+	toColumn: Date.Date
+
+relationship rel_customer
+	fromColumn: Transactions.customer_id
+	toColumn: Customer.customer_id
+
+relationship rel_branch
+	fromColumn: Transactions.branch_id
+	toColumn: Branch.branch_id
+

@@ -1,0 +1,51 @@
+branch_id,branch_name,city,state
+1,Branch_1,Kolkata,Delhi
+2,Branch_2,Bangalore,Tamil Nadu
+3,Branch_3,Hyderabad,Tamil Nadu
+4,Branch_4,Kolkata,Maharashtra
+5,Branch_5,Delhi,Delhi
+6,Branch_6,Jaipur,Telangana
+7,Branch_7,Hyderabad,Delhi
+8,Branch_8,Hyderabad,Telangana
+9,Branch_9,Kolkata,Maharashtra
+10,Branch_10,Mumbai,Karnataka
+11,Branch_11,Delhi,Tamil Nadu
+12,Branch_12,Kolkata,Maharashtra
+13,Branch_13,Delhi,Tamil Nadu
+14,Branch_14,Delhi,Karnataka
+15,Branch_15,Jaipur,Karnataka
+16,Branch_16,Hyderabad,Maharashtra
+17,Branch_17,Bangalore,Karnataka
+18,Branch_18,Jaipur,Telangana
+19,Branch_19,Jaipur,Karnataka
+20,Branch_20,Delhi,Tamil Nadu
+21,Branch_21,Chennai,Tamil Nadu
+22,Branch_22,Hyderabad,Tamil Nadu
+23,Branch_23,Mumbai,Tamil Nadu
+24,Branch_24,Jaipur,Telangana
+25,Branch_25,Bangalore,Delhi
+26,Branch_26,Chennai,Maharashtra
+27,Branch_27,Chennai,Tamil Nadu
+28,Branch_28,Mumbai,Karnataka
+29,Branch_29,Jaipur,Tamil Nadu
+30,Branch_30,Bangalore,Karnataka
+31,Branch_31,Hyderabad,Karnataka
+32,Branch_32,Pune,Tamil Nadu
+33,Branch_33,Bangalore,Telangana
+34,Branch_34,Mumbai,Karnataka
+35,Branch_35,Chennai,Karnataka
+36,Branch_36,Hyderabad,Tamil Nadu
+37,Branch_37,Bangalore,Karnataka
+38,Branch_38,Pune,Karnataka
+39,Branch_39,Pune,Tamil Nadu
+40,Branch_40,Delhi,Tamil Nadu
+41,Branch_41,Delhi,Maharashtra
+42,Branch_42,Kolkata,Telangana
+43,Branch_43,Mumbai,Telangana
+44,Branch_44,Jaipur,Karnataka
+45,Branch_45,Bangalore,Telangana
+46,Branch_46,Bangalore,Karnataka
+47,Branch_47,Jaipur,Maharashtra
+48,Branch_48,Kolkata,Tamil Nadu
+49,Branch_49,Chennai,Tamil Nadu
+50,Branch_50,Chennai,Tamil Nadu

@@ -1,0 +1,44 @@
+-- All measures live in the _Measures table
+
+Total Transactions =
+    COUNTROWS ( Transactions )
+
+Total Transaction Amount =
+    SUM ( Transactions[amount] )
+
+Average Transaction Amount =
+    DIVIDE ( [Total Transaction Amount], [Total Transactions] )
+
+Successful Transaction Amount =
+    CALCULATE ( [Total Transaction Amount], KEEPFILTERS ( Transactions[transaction_status] = "Success" ) )
+
+Total Anomalies =
+    CALCULATE ( COUNTROWS ( Transactions ), KEEPFILTERS ( Transactions[anomaly_status] = "Anomaly" ) ) + 0
+
+Normal Transactions =
+    CALCULATE ( COUNTROWS ( Transactions ), KEEPFILTERS ( Transactions[anomaly_status] = "Normal" ) ) + 0
+
+Anomaly Percentage =
+    DIVIDE ( [Total Anomalies], [Total Transactions] )
+
+Transacting Customers =
+    DISTINCTCOUNT ( Transactions[customer_id] )
+
+Total Customers =
+    CALCULATE ( SUM ( DataQuality[total_records] ), DataQuality[table_name] = "customers" )
+
+Total Accounts =
+    SUM ( AccountSummary[total_accounts] )
+
+Total Account Balance =
+    SUM ( AccountSummary[total_balance] )
+
+Average Account Balance =
+    DIVIDE ( [Total Account Balance], [Total Accounts] )
+
+KPI Check =
+    VAR Ok = [Total Transactions] = SUM ( BusinessMetrics[total_transactions] ) && ROUND ( [Total Transaction Amount] - SUM ( BusinessMetrics[total_transaction_amount] ), 2 ) = 0 && [Total Anomalies] = SUM ( BusinessMetrics[total_anomalies] ) RETURN IF ( Ok, "Matches business_metrics.csv", "Differs from business_metrics.csv (expected when filtered)" )
+
+Trend Title =
+    "Monthly transactions, " & FORMAT ( MIN ( 'Date'[Date] ), "dd MMM yyyy" ) & " to " & FORMAT ( MAX ( 'Date'[Date] ), "dd MMM yyyy" )
+

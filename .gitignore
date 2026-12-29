@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Secrets and credentials
+.env
+.env.*
+*.pem
+*.key
+credentials.json
+
+# Databricks and Azure local configuration
+.databricks/
+.azurerc
+
+# Temporary files
+*.log
+*.tmp
+
+# Power BI temporary files
+**/.pbi/cache.abf

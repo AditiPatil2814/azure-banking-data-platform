@@ -1,0 +1,44 @@
+table Customer
+
+	column customer_id
+		dataType: int64
+		isKey
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: customer_id
+
+	column Customer
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Customer
+		sortByColumn: customer_id
+
+	column total_transactions
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: total_transactions
+
+	column total_transaction_amount
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: total_transaction_amount
+
+	column average_transaction_amount
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: average_transaction_amount
+
+	partition Customer = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "customer_summary.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Headers, {{"customer_id", Int64.Type}, {"total_transactions", Int64.Type}, {"total_transaction_amount", type number}, {"average_transaction_amount", type number}}, "en-US"),
+				    Labelled = Table.AddColumn(Typed, "Customer", each "Customer " & Text.From([customer_id]), type text)
+				in
+				    Labelled

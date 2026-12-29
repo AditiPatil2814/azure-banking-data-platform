@@ -1,0 +1,55 @@
+table _Measures
+
+	measure 'Total Transactions' = COUNTROWS ( Transactions )
+		formatString: #,0
+
+	measure 'Total Transaction Amount' = SUM ( Transactions[amount] )
+		formatString: #,0.00
+
+	measure 'Average Transaction Amount' = DIVIDE ( [Total Transaction Amount], [Total Transactions] )
+		formatString: #,0.00
+
+	measure 'Successful Transaction Amount' = CALCULATE ( [Total Transaction Amount], KEEPFILTERS ( Transactions[transaction_status] = "Success" ) )
+		formatString: #,0.00
+
+	measure 'Total Anomalies' = CALCULATE ( COUNTROWS ( Transactions ), KEEPFILTERS ( Transactions[anomaly_status] = "Anomaly" ) ) + 0
+		formatString: #,0
+
+	measure 'Normal Transactions' = CALCULATE ( COUNTROWS ( Transactions ), KEEPFILTERS ( Transactions[anomaly_status] = "Normal" ) ) + 0
+		formatString: #,0
+
+	measure 'Anomaly Percentage' = DIVIDE ( [Total Anomalies], [Total Transactions] )
+		formatString: 0.00%
+
+	measure 'Transacting Customers' = DISTINCTCOUNT ( Transactions[customer_id] )
+		formatString: #,0
+
+	measure 'Total Customers' = CALCULATE ( SUM ( DataQuality[total_records] ), DataQuality[table_name] = "customers" )
+		formatString: #,0
+
+	measure 'Total Accounts' = SUM ( AccountSummary[total_accounts] )
+		formatString: #,0
+
+	measure 'Total Account Balance' = SUM ( AccountSummary[total_balance] )
+		formatString: #,0.00
+
+	measure 'Average Account Balance' = DIVIDE ( [Total Account Balance], [Total Accounts] )
+		formatString: #,0.00
+
+	measure 'KPI Check' = VAR Ok = [Total Transactions] = SUM ( BusinessMetrics[total_transactions] ) && ROUND ( [Total Transaction Amount] - SUM ( BusinessMetrics[total_transaction_amount] ), 2 ) = 0 && [Total Anomalies] = SUM ( BusinessMetrics[total_anomalies] ) RETURN IF ( Ok, "Matches business_metrics.csv", "Differs from business_metrics.csv (expected when filtered)" )
+
+	measure 'Trend Title' = "Monthly transactions, " & FORMAT ( MIN ( 'Date'[Date] ), "dd MMM yyyy" ) & " to " & FORMAT ( MAX ( 'Date'[Date] ), "dd MMM yyyy" )
+
+	column x
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: x
+
+	partition _Measures = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [x = text], {})
+				in
+				    Source

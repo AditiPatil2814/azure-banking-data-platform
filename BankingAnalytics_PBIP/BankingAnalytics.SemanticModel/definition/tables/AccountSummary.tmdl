@@ -1,0 +1,34 @@
+table AccountSummary
+
+	column account_type
+		dataType: string
+		summarizeBy: none
+		sourceColumn: account_type
+
+	column total_accounts
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: total_accounts
+
+	column total_balance
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: total_balance
+
+	column average_balance
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: average_balance
+
+	partition AccountSummary = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "account_summary.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Headers, {{"account_type", type text}, {"total_accounts", Int64.Type}, {"total_balance", type number}, {"average_balance", type number}}, "en-US")
+				in
+				    Typed

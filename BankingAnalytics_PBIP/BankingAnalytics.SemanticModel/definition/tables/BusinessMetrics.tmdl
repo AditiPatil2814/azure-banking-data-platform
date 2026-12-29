@@ -1,0 +1,31 @@
+table BusinessMetrics
+
+	column total_transactions
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: total_transactions
+
+	column total_transaction_amount
+		dataType: double
+		summarizeBy: none
+		sourceColumn: total_transaction_amount
+
+	column average_transaction_amount
+		dataType: double
+		summarizeBy: none
+		sourceColumn: average_transaction_amount
+
+	column total_anomalies
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: total_anomalies
+
+	partition BusinessMetrics = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "business_metrics.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Headers, {{"total_transactions", Int64.Type}, {"total_transaction_amount", type number}, {"average_transaction_amount", type number}, {"total_anomalies", Int64.Type}}, "en-US")
+				in
+				    Typed

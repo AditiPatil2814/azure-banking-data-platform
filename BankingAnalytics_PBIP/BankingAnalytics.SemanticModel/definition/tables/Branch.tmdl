@@ -1,0 +1,44 @@
+table Branch
+
+	column branch_id
+		dataType: int64
+		isKey
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: branch_id
+
+	column Branch
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Branch
+		sortByColumn: branch_id
+
+	column total_transactions
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: total_transactions
+
+	column total_transaction_amount
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: total_transaction_amount
+
+	column average_transaction_amount
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: average_transaction_amount
+
+	partition Branch = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "branch_summary.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Headers, {{"branch_id", Int64.Type}, {"total_transactions", Int64.Type}, {"total_transaction_amount", type number}, {"average_transaction_amount", type number}}, "en-US"),
+				    Labelled = Table.AddColumn(Typed, "Branch", each "Branch " & Text.From([branch_id]), type text)
+				in
+				    Labelled
