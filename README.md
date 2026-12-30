@@ -1,4 +1,4 @@
-# Azure Banking Data Platform
+# Azure Databricks Banking Data Platform
 
 Project workspace for the synthetic banking data engineering project.
 
